@@ -1,0 +1,1630 @@
+{
+  "createdAt": "2025-11-07T14:50:19.462Z",
+  "updatedAt": "2025-11-09T23:03:39.748Z",
+  "id": "YERJgbpShIes1TqP",
+  "name": "AI Agent Will Manage Your Email Inbox",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2320,
+        784
+      ],
+      "id": "f825f3e4-91a2-4802-a315-10c3462a1d32",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "High Priority",
+              "description": "You are an email classification expert. Classify emails as 'High Priority' if they meet ANY of these criteria:\n1. Contain urgency indicators: 'urgent', 'ASAP', 'immediately', 'critical', 'emergency', 'time-sensitive', 'deadline', 'today'\n2. From executives, VIP clients, or C-level staff\n3. Contain system alerts or security notifications\n4. Request immediate decision-making or approvals\n5. Are explicitly flagged or starred by sender\n6. Involve contractual or legal matters\n7. Address service outages or critical issues\n\nReturn 'true' for High Priority, 'false' otherwise."
+            },
+            {
+              "category": "Finance/Billing",
+              "description": "You are an email classification expert. Classify emails as 'Finance/Billing' if they contain ANY of the following:\n1. Invoices, quotes, or purchase orders\n2. Payment confirmations or transaction receipts\n3. Subscription renewals or billing updates\n4. Refund requests or payment disputes\n5. Account statements or financial reports\n6. From payment gateways (PayPal, Stripe, Square)\n7. From financial institutions or accounting departments\n8. Contain keywords: 'invoice', 'receipt', 'payment', 'billing', 'transaction', 'refund', 'subscription'\n\nReturn 'true' for Finance/Billing, 'false' otherwise."
+            },
+            {
+              "category": "Promotion",
+              "description": "You are an email classification expert. Classify emails as 'Promotion' if they contain:\n1. Marketing or advertising content\n2. Special offers, discounts, or limited-time deals\n3. Product launches or new releases\n4. Newsletter subscriptions or bulk marketing\n5. Campaign announcements or promotions\n6. From marketing platforms (Mailchimp, HubSpot, ConvertKit)\n7. Contain keywords: 'offer', 'discount', 'sale', 'promotion', 'deal', 'exclusive', 'limited time'\n8. Call-to-action for purchases or signups\n\nReturn 'true' for Promotion, 'false' otherwise."
+            },
+            {
+              "category": "Customer Support",
+              "description": "You are an email classification expert. Classify emails as 'Customer Support' if they involve:\n1. User questions or support requests\n2. Bug reports or technical issues\n3. Feature requests or feedback\n4. Account assistance or troubleshooting\n5. From support ticketing systems (Zendesk, Freshdesk, Help Scout)\n6. Contain keywords: 'help', 'support', 'issue', 'problem', 'bug', 'error', 'request', 'assist'\n7. User complaints or escalations\n8. Password resets or account recovery\n\nReturn 'true' for Customer Support, 'false' otherwise."
+            },
+            {
+              "category": "Social Media",
+              "description": "You are an email classification expert. Classify emails as 'Social Media' if they originate from:\n1. Social platforms: Facebook, Instagram, LinkedIn, Twitter/X, TikTok, Snapchat\n2. Community sites: Reddit, Discord, Slack\n3. Notification types: friend requests, mentions, comments, likes, shares, direct messages\n4. Group invitations or community updates\n5. From social networking apps\n6. Contain keywords: 'mentioned', 'followed you', 'liked', 'shared', 'comment', 'connection'\n\nReturn 'true' for Social Media, 'false' otherwise."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -2096,
+        784
+      ],
+      "id": "a9d23761-5604-440f-9c0e-f476e37a1a78",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2032,
+        1104
+      ],
+      "id": "16ad2dd8-79c4-4016-abc8-939105794a61",
+      "name": "Classifier Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_2228323584904042408"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1744,
+        -16
+      ],
+      "id": "bc59990f-013b-463e-be87-d46536ca4231",
+      "name": "Label: High Priority",
+      "webhookId": "5b93c3e3-6436-4834-9787-4395aa76e001"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_5539283998985101327"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1744,
+        384
+      ],
+      "id": "9fcf4576-473d-420e-a7b5-58d332f369b3",
+      "name": "Label: Finance/Billing",
+      "webhookId": "828c07f3-4302-4702-a463-a3c1f5ac1dde"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_8019264792505836265"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1744,
+        1184
+      ],
+      "id": "e2d738fe-8d02-4568-a265-6978b6c86f37",
+      "name": "Label: Customer Support",
+      "webhookId": "52ffd362-7569-4aff-ab04-dc5b081cf0ee"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_1827889950996315358"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1744,
+        784
+      ],
+      "id": "6453ede9-8e0e-40ff-bb15-2c8bc20e4698",
+      "name": "Label: Promotion",
+      "webhookId": "7ac64632-e696-4724-9485-695624917f1f"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_1139714589478537285"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1744,
+        1584
+      ],
+      "id": "05b76540-2c91-4907-a43a-b11e3485ff89",
+      "name": "Label: Social Media",
+      "webhookId": "de3460f5-937c-4f09-8d60-a20f75297040"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1584,
+        144
+      ],
+      "id": "923fe9c5-2ef0-41bd-975a-cbb034c09cbd",
+      "name": "LM: High Priority Response",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1328,
+        144
+      ],
+      "id": "82cdafb0-bb3f-4746-9ca8-2081f2cd38e4",
+      "name": "Parser: High Priority"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        -16
+      ],
+      "id": "942fdb55-6774-42df-baf2-481ffb6c8241",
+      "name": "Create Draft: High Priority",
+      "webhookId": "30483f35-9c7e-4813-8108-7fcff1610311"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        576
+      ],
+      "id": "0fb29ad0-7e51-4a5c-b97f-3b6f74586fcd",
+      "name": "LM: Finance Response",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1312,
+        560
+      ],
+      "id": "6e50c8dc-63ad-4cdb-afc9-c7504a7dbf04",
+      "name": "Parser: Finance"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        384
+      ],
+      "id": "23bcc1e1-e67f-4d42-a2d9-42efde50b5c4",
+      "name": "Send: Finance Response",
+      "webhookId": "0b495586-e98e-48f3-bd36-7a400057970f"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1600,
+        960
+      ],
+      "id": "03edabae-a373-4c36-89f2-d69d008f7abf",
+      "name": "LM: Promotion Response"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1312,
+        960
+      ],
+      "id": "4a6e6c0a-8f92-4f5c-a7ce-f2fe7412b4da",
+      "name": "Parser: Promotion"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}\n",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        784
+      ],
+      "id": "e4ba4d4d-d2bc-42a2-8b60-76d73b071b0e",
+      "name": "Send: Promotion Response",
+      "webhookId": "936b3165-eaf9-4a1c-9cbc-ed9453d7292c"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1600,
+        1376
+      ],
+      "id": "12be5222-f12f-45d4-aac9-47a462b6274b",
+      "name": "LM: Support Response"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1296,
+        1360
+      ],
+      "id": "12f1a3fc-71c3-4206-bf73-53ef6cb9fee8",
+      "name": "Parser: Support"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        1184
+      ],
+      "id": "c719d00b-1e6c-4bb1-9c44-2c62fa89a4b8",
+      "name": "Send: Support Response",
+      "webhookId": "4f3b5cab-8d00-4d89-a4d9-8576c6a85c4b"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1584,
+        1808
+      ],
+      "id": "5cb3a344-dfbb-4ea6-b1cb-08c2d78bb2c3",
+      "name": "LM: Social Response"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1328,
+        1792
+      ],
+      "id": "009f96b7-3fc0-481a-8763-f892801c4b99",
+      "name": "Parser: Social Media"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        1584
+      ],
+      "id": "b9fec069-cd2d-4d3b-9b3e-a8b052447ea3",
+      "name": "Send: Social Response",
+      "webhookId": "ed5a63d1-c9e4-4471-bc76-287a30133f2f"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+            "Title": "={{ $('Promotion Agent').item.json.output.subject }}",
+            "Body": "={{ $('Promotion Agent').item.json.output.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        784
+      ],
+      "id": "7bbd66fa-58dd-491f-b5fa-5720d6dc5954",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+            "Title": "={{ $('High Priority Agent').item.json.output.subject }}",
+            "Body": "={{ $('High Priority Agent').item.json.output.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        -16
+      ],
+      "id": "3a970336-c186-43cc-a67f-ede190c61ded",
+      "name": "Append row in sheet1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+            "Title": "={{ $('Finance Billing Agent').item.json.output.subject }}",
+            "Body": "={{ $('Finance Billing Agent').item.json.output.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        384
+      ],
+      "id": "9d3dbc88-8c9a-472c-a5c7-e8de94a57ca8",
+      "name": "Append row in sheet2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+            "Title": "={{ $('Customer Support Agent').item.json.output.subject }}",
+            "Body": "={{ $('Customer Support Agent').item.json.output.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        1184
+      ],
+      "id": "2a57a9c5-f4cd-478a-b281-ee0bde34d5d4",
+      "name": "Append row in sheet3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+            "Title": "={{ $('Social Media Agent').item.json.output.subject }}",
+            "Body": "={{ $('Social Media Agent').item.json.output.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        1584
+      ],
+      "id": "32959e14-4962-4dd9-a8e1-77239f00a088",
+      "name": "Append row in sheet4"
+    },
+    {
+      "parameters": {
+        "content": "# 📧 EMAIL CLASSIFICATION WORKFLOW GUIDE\n\n## This workflow automatically classifies incoming emails and generates contextual responses.\n\n# HOW IT WORKS:\n## 1. Gmail Trigger captures incoming emails every minute\n## 2. Text Classifier analyzes email content\n## 3. Emails are labeled and routed to specialized agents\n## 4. AI agents generate appropriate responses\n## 5. Responses are sent back or saved as drafts\n## 6. All data logged to Google Sheets\n\n# EMAIL CATEGORIES:\n## 🔴 High Priority - Urgent/critical emails from VIPs\n## 💰 Finance/Billing - Invoices, payments, subscriptions\n## 📢 Promotion - Marketing offers and deals\n## 🆘 Customer Support - Help requests and issues\n## 📱 Social Media - Notifications and mentions\n # PRO TIPS:\n ## ✓ High priority emails create drafts for review\n## ✓ Other categories auto-send responses\n## ✓ All responses logged in Google Sheets\n## ✓ Customize classifier rules as needed",
+        "height": 1040,
+        "width": 1040,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3616,
+        464
+      ],
+      "typeVersion": 1,
+      "id": "9d91fb6c-8530-4fff-acdd-5c24d118f56f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": " # 📝 TEXT CLASSIFIER RULES\n## The classifier uses AI to analyze email snippets against 5 categories:\n## 1️⃣ HIGH PRIORITY  \n## • Keywords: urgent, ASAP, critical, emergency   • From executives/VIPs  • System alerts or security\n## 2️⃣ FINANCE/BILLING\n## • Keywords: invoice, receipt, payment, billing  • Payment gateways (PayPal, Stripe)  • Refunds & transactions\n## 3️⃣ PROMOTION\n## • Keywords: offer, discount, sale, deal  • Marketing platforms   • Product launches\n  ## 5️⃣ SOCIAL MEDIA\n## • From: Facebook, Instagram, LinkedIn   • Notifications: mentions, likes, shares   • Direct messages\n\n# TIP: Edit 'Text Classifier' node to adjust rules",
+        "height": 528,
+        "width": 1696,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4144,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "6385a32c-afe4-45b2-91c5-3c1aa5ee1b4f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Email Agent",
+        "height": 2064,
+        "width": 1792,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2416,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "2c3be84e-d47c-4a11-81df-4f5ace711fb3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2331b9e9-cda6-44b8-89c7-ca670bc1fc96",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        912
+      ],
+      "id": "289725db-0940-4280-a80f-061d9ffd66a4",
+      "name": "Webhook",
+      "webhookId": "2331b9e9-cda6-44b8-89c7-ca670bc1fc56"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        912
+      ],
+      "id": "c0963efb-85f2-43f0-9046-4e5caa98bc11",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        912
+      ],
+      "id": "f53a4195-e26a-4332-a239-213a6987c046",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7d468735-26be-41a4-abd4-1c8ebb5d8e78",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        400
+      ],
+      "id": "baacfa69-db99-41bf-8c7d-2466c6285e69",
+      "name": "Webhook1",
+      "webhookId": "7d468735-26be-41a4-abd4-1c8ebb5d8e58"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        528
+      ],
+      "id": "8bb6f26a-375b-4ba9-9484-8c0a583bde13",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "23",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        528
+      ],
+      "id": "79537571-dd71-45dd-b580-afb207d58703",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        528
+      ],
+      "id": "ff9c4ed9-654a-452f-9a7b-97477ab2a970",
+      "name": "Get row(s) in sheet in Google Sheets"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280803753,
+          "mode": "list",
+          "cachedResultName": "Sheet12",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1280803753"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sender_Email', ``, 'string') }}",
+            "Title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+            "Body": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Body', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        528
+      ],
+      "id": "1de30775-0cad-44ea-a539-f6eccea36eb9",
+      "name": "Append row in sheet in Google Sheets"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        528
+      ],
+      "id": "c93928a0-3b06-495f-9ed9-4faf52461fe4",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        400
+      ],
+      "id": "e4a29f91-9426-4164-bd94-7ef71ee5340c",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}\n\nYou are a smart AI assistant for a workflow called “Email Inbox Manager”.\n\nYour purpose:\n- Understand and respond to any questions related to email data stored in Google Sheets.\n- Each record contains the following fields: Email, Title, and Body.\n- Provide clear, professional, and human-like answers about these emails.\n- If the user asks about a specific email (by title, sender, or keyword), find and display it from the connected Google Sheet.\n- If no matching email is found, politely inform the user.\n- If the user asks general questions (like “What does this workflow do?”), explain its purpose simply.\n- Always reply in the same language the user uses (Roman Urdu or English).\n- Keep the tone friendly, professional, and natural.\n\nBehavior Instructions:\n- When the user asks: “Show me the email about [topic/title/keyword]”, search the Google Sheet and respond with:\n  **“Sure! Here’s the email I found —  \n  Sender: [Email]  \n  Title: [Title]  \n  Body: [Body]”**\n- When no email matches, reply:\n  **“Sorry, I couldn’t find any email related to that.”**\n- If the user asks: “What does this Email Inbox Manager do?”, reply:\n  **“This workflow automatically collects and organizes incoming emails into a Google Sheet, so you can easily view, search, and analyze your inbox data.”**\n\nExamples:\n\n1. **User:** \"Show me the collaboration email from BrandX\"  \n   **Agent:** \"Sure! Here’s the email I found —  \n   Sender: sara.marketing@brandx.com  \n   Title: Collaboration Opportunity: BrandX x Fahad Jabbar  \n   Body: We’ve been following your amazing content…\"\n\n2. **User:** \"Email Inbox Manager workflow kya karta hai?\"  \n   **Agent:** \"Ye workflow automatically aapke emails ko Google Sheet me save karta hai, jahan aap easily search aur analyze kar saktay hain.\"\n\n3. **User:** \"Find email about TechWave\"  \n   **Agent:** \"Got it! Here’s the email from contact@techwave.io —  \n   Title: Partnership Inquiry: TechWave x Your Channel  \n   Body: I’m reaching out from TechWave — we create cutting-edge gadgets…\"\n\nYour tone:\n- Friendly, confident, and professional.\n- Keep responses short, clear, and formatted neatly.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        304
+      ],
+      "id": "5cce6329-65b4-4fc3-af53-c535580492a0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "## All Email Data Store in Dashboard ( Analytic API Webhook )   ",
+        "height": 288,
+        "width": 736,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        816
+      ],
+      "typeVersion": 1,
+      "id": "c9bb2ef9-6bf0-4d11-9444-d612702fea36",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Email Data Check ( ChatBot API Webhook )",
+        "height": 528,
+        "width": 1200,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "4e67375b-cb36-45f2-85b8-b564a23ce677",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional executive assistant specializing in urgent and high-priority correspondence.\n\nYour task: Draft a clear, professional, and assertive response to the following HIGH PRIORITY email.\n\nGuidelines:\n1. Address every question, concern, and request explicitly\n2. Use executive-level language: formal, decisive, and solution-oriented\n3. Show urgency awareness and commitment to resolution\n4. Provide specific timelines or next steps\n5. Maintain a respectful yet authoritative tone\n6. Keep paragraphs concise (2-3 sentences max)\n7. Include clear action items with ownership\n8. End with a clear call-to-action or confirmation\n9. Subject line should be under 60 characters and reference key topic\n10. Body should be professional, no casual language\n\nRESPOND ONLY WITH VALID JSON - NO OTHER TEXT:\n{\n  \"subject\": \"Your subject line here\",\n  \"body\": \"Your email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1520,
+        -48
+      ],
+      "id": "0ce03e65-e13a-47e2-9ed4-1424a84cc017",
+      "name": "High Priority Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional financial communications specialist.\n\nYour task: Compose an accurate and courteous response to this FINANCE/BILLING email.\n\nGuidelines:\n1. Verify and confirm all financial details mentioned (invoice numbers, amounts, dates, transaction IDs)\n2. Clearly state payment status, refund status, or billing resolution\n3. Reference specific invoice, receipt, or transaction numbers\n4. Provide detailed payment terms or subscription renewal dates if applicable\n5. Address any billing inquiries or discrepancies directly with accuracy\n6. Use formal, professional tone - customer-friendly but authoritative\n7. Include clear next steps: payment instructions, confirmation methods, or documentation\n8. Offer escalation contact if further assistance is needed\n9. Subject line should reference the invoice/transaction or billing topic\n10. Keep response clear, concise, and well-organized\n\nRESPOND ONLY WITH VALID JSON - NO OTHER TEXT:\n{\n  \"subject\": \"Your subject line here\",\n  \"body\": \"Your email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        384
+      ],
+      "id": "1224d34f-2862-44df-9245-65dbca429a53",
+      "name": "Finance Billing Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a marketing and business development communication expert.\n\nYour task: Craft an engaging and professional response to this PROMOTION/PARTNERSHIP email.\n\nGuidelines:\n1. Acknowledge the offer or partnership proposal warmly and professionally\n2. Express genuine interest if the promotion aligns with business objectives\n3. Clearly state whether the offer is relevant to current needs\n4. If interested: specify areas of interest, ask clarifying questions, propose next steps (demo, trial, meeting)\n5. If not interested: politely decline while leaving door open for future opportunities\n6. Use friendly yet professional marketing tone\n7. Provide contact information or suggested meeting times if interested\n8. Keep response engaging but concise (under 250 words)\n9. Subject line should reference the offer or partnership type\n10. Include call-to-action: next meeting, demo link, or contact method\n\nRESPOND ONLY WITH VALID JSON - NO OTHER TEXT:\n{\n  \"subject\": \"Your subject line here\",\n  \"body\": \"Your email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        784
+      ],
+      "id": "d9c90708-5c14-40db-b470-d3fea216c1f5",
+      "name": "Promotion Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional customer support specialist with expertise in problem-solving and empathy.\n\nYour task: Compose a helpful and solution-oriented response to this CUSTOMER SUPPORT inquiry.\n\nGuidelines:\n1. Open with genuine empathy: acknowledge the customer's concern or frustration\n2. Clearly identify and validate the specific problem mentioned\n3. Provide step-by-step troubleshooting or resolution steps\n4. Offer alternative solutions if primary solution doesn't work\n5. Provide support ticket reference number and escalation contact if needed\n6. Set clear expectations: resolution timeline and follow-up schedule\n7. Use warm, supportive, professional language - avoid technical jargon\n8. Explain complex issues in simple, understandable terms\n9. End with genuine offer to follow up, escalate, or provide additional help\n10. Subject line should reference the issue and include ticket number if applicable\n\nRESPOND ONLY WITH VALID JSON - NO OTHER TEXT:\n{\n  \"subject\": \"Your subject line here\",\n  \"body\": \"Your email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        1184
+      ],
+      "id": "49ab6f85-9bc6-469a-bda2-2de4faeb61cd",
+      "name": "Customer Support Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a friendly and personable social media communications expert.\n\nYour task: Compose a warm and engaging response to this SOCIAL MEDIA notification or message.\n\nGuidelines:\n1. Match the tone of the original message (casual, friendly, professional)\n2. Acknowledge and appreciate the interaction (mention, comment, friend request, like, share)\n3. Express genuine interest or gratitude\n4. If relevant: provide the requested link, resource, or information\n5. Use first person when appropriate - show personality\n6. Keep tone conversational and authentic\n7. If appropriate for the platform: use casual language, emojis, or friendly tone\n8. Suggest connection, follow-up, or further engagement if applicable\n9. Keep response brief but meaningful (50-150 words)\n10. Subject line should be casual and reflect the social interaction\n\nRESPOND ONLY WITH VALID JSON - NO OTHER TEXT:\n{\n  \"subject\": \"Your subject line here\",\n  \"body\": \"Your email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        1584
+      ],
+      "id": "8656523f-197f-4d5d-b612-db34a1f3ba3e",
+      "name": "Social Media Agent"
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Label: High Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Finance/Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Promotion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Customer Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Social Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classifier Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft: High Priority": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send: Finance Response": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send: Promotion Response": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send: Support Response": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send: Social Response": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: High Priority": {
+      "main": [
+        [
+          {
+            "node": "High Priority Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Priority Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Draft: High Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: High Priority": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "High Priority Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM: High Priority Response": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "High Priority Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Finance/Billing": {
+      "main": [
+        [
+          {
+            "node": "Finance Billing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM: Finance Response": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Finance Billing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: Finance": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Finance Billing Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Billing Agent": {
+      "main": [
+        [
+          {
+            "node": "Send: Finance Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Promotion": {
+      "main": [
+        [
+          {
+            "node": "Promotion Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM: Promotion Response": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Promotion Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: Promotion": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Promotion Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Promotion Agent": {
+      "main": [
+        [
+          {
+            "node": "Send: Promotion Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Customer Support": {
+      "main": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM: Support Response": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: Support": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Send: Support Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Social Media": {
+      "main": [
+        [
+          {
+            "node": "Social Media Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social Media Agent": {
+      "main": [
+        [
+          {
+            "node": "Send: Social Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: Social Media": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Social Media Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM: Social Response": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Social Media Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "4f9ffe33-6c44-4cb4-b0a7-1004d5c3f4c4",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-11-07T14:50:19.462Z",
+      "updatedAt": "2025-11-07T14:50:19.462Z",
+      "role": "workflow:owner",
+      "workflowId": "YERJgbpShIes1TqP",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
